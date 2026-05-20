@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ЗДОРО́ВЬЕ ‒ Э́ТО НЕ ВСЁ, НО БЕЗ ЗДОРО́ВЬЯ МЫ НИЧТО́</title>
+
+<style>
+body {
+    font-family: "Microsoft YaHei", Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 20px;
+}
+.container {
+    max-width: 920px;
+    margin: auto;
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+}
+h1 {
+    text-align: center;
+    color: #b30000;
+}
+.question {
+    margin-top: 20px;
+    padding: 15px;
+    border-left: 5px solid #b30000;
+    background: #fafafa;
+}
+label {
+    display: block;
+    margin: 6px 0;
+    cursor: pointer;
+}
+button {
+    margin-top: 25px;
+    width: 100%;
+    padding: 12px;
+    background: #b30000;
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* 弹窗 */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+}
+.modal-content {
+    background: #fff;
+    margin: 60px auto;
+    padding: 20px;
+    width: 95%;
+    max-width: 600px;
+    border-radius: 10px;
+    color: #000;
+    position: relative;
+}
+.close {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    font-size: 22px;
+    cursor: pointer;
+}
+.page {
+    display: none;
+}
+.page.active {
+    display: block;
+}
+.nav {
+    margin-top: 20px;
+    text-align: center;
+}
+.nav button {
+    width: auto;
+    padding: 8px 16px;
+    margin: 0 5px;
+}
+.correct { color: green; }
+.wrong { color: red; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>ЗДОРО́ВЬЕ ‒ Э́ТО НЕ ВСЁ, НО БЕЗ ЗДОРО́ВЬЯ МЫ НИЧТО́</h1>
+
+<input id="name" placeholder="姓名">
+<input id="group" placeholder="班级">
+
+<form id="quiz">
+
+<div class="question">
+<p><strong>1. Грамматика（语法）</strong></p>
+<p>Для солдата _______ (соблюдать) режим дня!</p>
+<label><input type="radio" name="q1" value="1"> соблюдай</label>
+<label><input type="radio" name="q1" value="0"> соблюдает</label>
+<label><input type="radio" name="q1" value="0"> соблюдал</label>
+</div>
+
+<div class="question">
+<p><strong>2. Лексика（词汇）</strong></p>
+<p>Как Анна объясняет спорт?</p>
+<label><input type="radio" name="q2" value="1"> Спорт — это время, потраченное на здоровье.</label>
+<label><input type="radio" name="q2" value="0"> Спорт — это потеря времени.</label>
+<label><input type="radio" name="q2" value="0"> Спорт — это развлечение.</label>
+</div>
+
+<div class="question">
+<p><strong>3. Лексика（词汇）</strong></p>
+<p>Что советует Анна?</p>
+<label><input type="radio" name="q3" value="1"> Выбрать вид спорта, который приносит удовольствие.</label>
+<label><input type="radio" name="q3" value="0"> Заниматься спортом редко.</label>
+<label><input type="radio" name="q3" value="0"> Избегать тренировок.</label>
+</div>
+
+<div class="question">
+<p><strong>4. Воинская идеология（思政）</strong></p>
+<p>Почему здоровье важно для солдата?</p>
+<label><input type="radio" name="q4" value="1"> Здоровье — основа боеспособности.</label>
+<label><input type="radio" name="q4" value="0"> Здоровье важно только дома.</label>
+<label><input type="radio" name="q4" value="0"> Здоровье — личное дело.</label>
+</div>
+
+<div class="question">
+<p><strong>5. Воинская идеология（思政）</strong></p>
+<p>Как военнослужащий должен относиться к здоровью?</p>
+<label><input type="radio" name="q5" value="1"> Как к вопросу ответственности перед армией.</label>
+<label><input type="radio" name="q5" value="0"> Как к личному выбору.</label>
+<label><input type="radio" name="q5" value="0"> Как к необязательной части жизни.</label>
+</div>
+
+<button type="button" onclick="submitQuiz()">提交 / Отправить</button>
+
+</form>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">&times;</span>
+<div id="pages"></div>
+<div class="nav">
+    <button onclick="prev()">← 上一题</button>
+    <button onclick="next()">下一题 →</button>
+</div>
+</div>
+</div>
+
+<script>
+const answers = [
+    { correct: 1, right: "соблюдай", explain: "命令式用于强调军人纪律。" },
+    { correct: 1, right: "Спорт — это время, потраченное на здоровье.", explain: "体能训练是战斗力投资。" },
+    { correct: 1, right: "Выбрать вид спорта, который приносит удовольствие.", explain: "科学训练才能长期坚持。" },
+    { correct: 1, right: "Здоровье — основа боеспособности.", explain: "没有健康就没有战斗力。" },
+    { correct: 1, right: "Как к вопросу ответственности перед армией.", explain: "对自己健康负责就是对部队负责。" }
+];
+
+let current = 0;
+let pagesDiv;
+
+function submitQuiz() {
+    const student = {
+        name: document.getElementById("name").value,
+        group: document.getElementById("group").value,
+        q1: Number(document.querySelector('input[name="q1"]:checked')?.value || 0),
+        q2: Number(document.querySelector('input[name="q2"]:checked')?.value || 0),
+        q3: Number(document.querySelector('input[name="q3"]:checked')?.value || 0),
+        q4: Number(document.querySelector('input[name="q4"]:checked')?.value || 0),
+        q5: Number(document.querySelector('input[name="q5"]:checked')?.value || 0)
+    };
+
+    localStorage.setItem("student_" + Date.now(), JSON.stringify(student));
+
+    const scores = [student.q1, student.q2, student.q3, student.q4, student.q5];
+    pagesDiv = document.getElementById("pages");
+    pagesDiv.innerHTML = "";
+
+    scores.forEach((val, i) => {
+        const a = answers[i];
+        const icon = val === a.correct ? "✔" : "✘";
+        const cls = val === a.correct ? "correct" : "wrong";
+
+        pagesDiv.innerHTML += `
+        <div class="page">
+            <h3>第 ${i + 1} 题 / Q${i + 1}</h3>
+            <p><strong>${icon} 你的答案：</strong> ${val ? "正确" : "错误"}</p>
+            <p><strong>✅ 正确答案：</strong> ${a.right}</p>
+            <p><strong>📖 解析：</strong> ${a.explain}</p>
+        </div>`;
+    });
+
+    const total = scores.reduce((a, b) => a + b, 0);
+    pagesDiv.innerHTML += `
+    <div class="page">
+        <h2>🎖 答题结束</h2>
+        <p>姓名：${student.name}</p>
+        <p>班级：${student.group}</p>
+        <p><strong>总分：${total} / 5</strong></p>
+        <p>Здоровье — это не личное дело,<br>а вопрос боеспособности.</p>
+    </div>`;
+
+    document.querySelectorAll(".page")[0].classList.add("active");
+    document.getElementById("modal").style.display = "block";
+    current = 0;
+}
+
+function prev() {
+    changePage(-1);
+}
+function next() {
+    changePage(1);
+}
+function changePage(dir) {
+    const pages = document.querySelectorAll(".page");
+    pages[current].classList.remove("active");
+    current += dir;
+    if (current < 0) current = pages.length - 1;
+    if (current >= pages.length) current = 0;
+    pages[current].classList.add("active");
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
